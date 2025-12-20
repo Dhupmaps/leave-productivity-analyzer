@@ -4,7 +4,7 @@ A **full-stack web application** designed to analyze employee attendance, track 
 
 ## Live Demo
 
-_[Insert your Vercel Link Here after deployment]_
+**Link:**https://leave-productivity-analyzer-nj0t7kokd-dhupmehtas-projects.vercel.app/
 
 ---
 
@@ -164,82 +164,6 @@ npm start
 - Days without attendance records are automatically marked as **absent/leave**
 - Productivity is calculated as: `(Actual Hours / Expected Hours) × 100`
 - Data is stored in **PostgreSQL** (production) or **SQLite** (local development)
-
----
-
-## Vercel Deployment Instructions
-
-### **Step 1: Set Up PostgreSQL Database**
-
-You have several options for PostgreSQL:
-
-#### **Option A: Vercel Postgres (Recommended)**
-1. Go to your Vercel project dashboard
-2. Navigate to **Storage** → **Create Database** → **Postgres**
-3. Create a new Postgres database
-4. Vercel will automatically add the `DATABASE_URL` environment variable
-
-#### **Option B: Neon (Free Tier Available)**
-1. Sign up at [neon.tech](https://neon.tech)
-2. Create a new project
-3. Copy the connection string
-4. Add it as `DATABASE_URL` in Vercel environment variables
-
-#### **Option C: Supabase (Free Tier Available)**
-1. Sign up at [supabase.com](https://supabase.com)
-2. Create a new project
-3. Go to **Settings** → **Database** → Copy the connection string
-4. Add it as `DATABASE_URL` in Vercel environment variables
-
-### **Step 2: Configure Vercel Environment Variables**
-
-1. Go to your Vercel project **Settings** → **Environment Variables**
-2. Add `DATABASE_URL` with your PostgreSQL connection string
-3. Make sure it's available for **Production**, **Preview**, and **Development** environments
-
-### **Step 3: Deploy**
-
-1. Push your code to GitHub (the `postinstall` script will automatically run `prisma generate`)
-2. Vercel will automatically detect the changes and redeploy
-3. After deployment, run migrations:
-   ```bash
-   # In Vercel, you can use the Vercel CLI or add a build script:
-   npx prisma migrate deploy
-   ```
-   
-   Or add this to your `package.json` build script:
-   ```json
-   "build": "prisma migrate deploy && next build --webpack"
-   ```
-
-### **Step 4: Run Database Migrations**
-
-After the first deployment, you need to run migrations. You can do this by:
-
-1. **Using Vercel CLI:**
-   ```bash
-   vercel env pull .env.local
-   npx prisma migrate deploy
-   ```
-
-2. **Or add a migration script to package.json:**
-   ```json
-   "postinstall": "prisma generate",
-   "migrate": "prisma migrate deploy"
-   ```
-   Then run `npm run migrate` in Vercel's build logs or via CLI
-
----
-
-## License
-
-_[Add your license information here]_
-
----
-
-## Author
-
-Developed as part of the **NMIMS Internship Program**
 
 ---
 
