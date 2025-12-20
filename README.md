@@ -38,7 +38,7 @@ Automatically applies working hour logic:
 - Displays employee-wise monthly summaries
 
 ### **Data Persistence**
-- Uses **SQLite** database to store employee records and monthly summaries securely
+- Uses **PostgreSQL** (production) or **SQLite** (local development) to store employee records and monthly summaries securely
 - Efficient data retrieval and aggregation
 - Supports multiple employees and months
 
@@ -51,7 +51,7 @@ Automatically applies working hour logic:
 | **Framework** | Next.js 16 (App Router) |
 | **Language** | TypeScript |
 | **Styling** | Tailwind CSS |
-| **Database** | SQLite |
+| **Database** | PostgreSQL (Production) / SQLite (Local) |
 | **ORM** | Prisma |
 | **File Parsing** | XLSX |
 | **Date Utilities** | date-fns |
@@ -121,6 +121,22 @@ Your Excel file should contain the following columns:
    ```
 
 3. **Set up the database:**
+   
+   **For Local Development (SQLite):**
+   ```bash
+   # Update prisma/schema.prisma to use SQLite:
+   # datasource db {
+   #   provider = "sqlite"
+   #   url      = "file:./dev.db"
+   # }
+   npx prisma generate
+   npx prisma db push
+   ```
+   
+   **For Production/Vercel (PostgreSQL):**
+   - Set up a PostgreSQL database (see Vercel Deployment section below)
+   - Create a `.env` file with your `DATABASE_URL`
+   - Run:
    ```bash
    npx prisma generate
    npx prisma db push
@@ -147,7 +163,71 @@ npm start
 - The application processes **entire months** based on the first date found in the Excel file
 - Days without attendance records are automatically marked as **absent/leave**
 - Productivity is calculated as: `(Actual Hours / Expected Hours) × 100`
-- Data is stored in a local **SQLite** database (`dev.db`)
+- Data is stored in **PostgreSQL** (production) or **SQLite** (local development)
+
+---
+
+## Vercel Deployment Instructions
+
+### **Step 1: Set Up PostgreSQL Database**
+
+You have several options for PostgreSQL:
+
+#### **Option A: Vercel Postgres (Recommended)**
+1. Go to your Vercel project dashboard
+2. Navigate to **Storage** → **Create Database** → **Postgres**
+3. Create a new Postgres database
+4. Vercel will automatically add the `DATABASE_URL` environment variable
+
+#### **Option B: Neon (Free Tier Available)**
+1. Sign up at [neon.tech](https://neon.tech)
+2. Create a new project
+3. Copy the connection string
+4. Add it as `DATABASE_URL` in Vercel environment variables
+
+#### **Option C: Supabase (Free Tier Available)**
+1. Sign up at [supabase.com](https://supabase.com)
+2. Create a new project
+3. Go to **Settings** → **Database** → Copy the connection string
+4. Add it as `DATABASE_URL` in Vercel environment variables
+
+### **Step 2: Configure Vercel Environment Variables**
+
+1. Go to your Vercel project **Settings** → **Environment Variables**
+2. Add `DATABASE_URL` with your PostgreSQL connection string
+3. Make sure it's available for **Production**, **Preview**, and **Development** environments
+
+### **Step 3: Deploy**
+
+1. Push your code to GitHub (the `postinstall` script will automatically run `prisma generate`)
+2. Vercel will automatically detect the changes and redeploy
+3. After deployment, run migrations:
+   ```bash
+   # In Vercel, you can use the Vercel CLI or add a build script:
+   npx prisma migrate deploy
+   ```
+   
+   Or add this to your `package.json` build script:
+   ```json
+   "build": "prisma migrate deploy && next build --webpack"
+   ```
+
+### **Step 4: Run Database Migrations**
+
+After the first deployment, you need to run migrations. You can do this by:
+
+1. **Using Vercel CLI:**
+   ```bash
+   vercel env pull .env.local
+   npx prisma migrate deploy
+   ```
+
+2. **Or add a migration script to package.json:**
+   ```json
+   "postinstall": "prisma generate",
+   "migrate": "prisma migrate deploy"
+   ```
+   Then run `npm run migrate` in Vercel's build logs or via CLI
 
 ---
 
