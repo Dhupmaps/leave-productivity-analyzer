@@ -1,36 +1,166 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Leave & Productivity Analyzer
 
-## Getting Started
+A **full-stack web application** designed to analyze employee attendance, track leave usage, and calculate productivity metrics based on daily working hours. This project was developed as a technical assignment for the **NMIMS Internship program**.
 
-First, run the development server:
+## Live Demo
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+_[Insert your Vercel Link Here after deployment]_
+
+---
+
+## Project Overview
+
+This tool **streamlines the process** of evaluating employee performance by parsing raw Excel attendance sheets. It automatically applies business logic to distinguish between standard working days, half-days, and holidays, providing a **clear summary** of productivity without manual calculation.
+
+---
+
+## Key Features
+
+### **Excel Integration**
+- Supports uploading and parsing **.xlsx** attendance files directly
+- Handles multiple date formats and column name variations
+- Robust error handling for malformed data
+
+### **Smart Attendance Tracking**
+Automatically applies working hour logic:
+- **Monday to Friday:** *8.5 hours* expected per day
+- **Saturday:** *4.0 hours* expected (half-day)
+- **Sunday:** Treated as a *non-working day* (0 hours)
+
+### **Leave Detection**
+- Automatically identifies **missing attendance records** on working days
+- Marks absent days as **leaves taken**
+- Distinguishes between working days and weekends
+
+### **Performance Dashboard**
+- Provides a **clear visual summary** of expected versus actual working hours
+- Calculates a **final productivity percentage**
+- Displays employee-wise monthly summaries
+
+### **Data Persistence**
+- Uses **SQLite** database to store employee records and monthly summaries securely
+- Efficient data retrieval and aggregation
+- Supports multiple employees and months
+
+---
+
+## Technology Stack
+
+| Category | Technology |
+|----------|-----------|
+| **Framework** | Next.js 16 (App Router) |
+| **Language** | TypeScript |
+| **Styling** | Tailwind CSS |
+| **Database** | SQLite |
+| **ORM** | Prisma |
+| **File Parsing** | XLSX |
+| **Date Utilities** | date-fns |
+
+---
+
+## Project Structure
+
+```
+leave-analyzer/
+├── app/
+│   ├── api/
+│   │   ├── upload/          # Serverless API route for file uploads
+│   │   └── summaries/       # API route for fetching monthly summaries
+│   ├── actions.ts           # Server-side actions for data fetching
+│   ├── page.tsx            # Main dashboard component
+│   └── layout.tsx          # Root layout
+├── lib/
+│   └── prisma.ts           # Prisma client singleton
+├── prisma/
+│   └── schema.prisma       # Database schema definitions
+└── middleware.ts          # Next.js middleware for CSP headers
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### **Key Files:**
+- **`app/api/upload/route.ts`**: Handles file uploads, Excel parsing, and database updates
+- **`app/api/summaries/route.ts`**: Fetches and returns monthly summary data
+- **`app/actions.ts`**: Server-side actions for data aggregation
+- **`prisma/schema.prisma`**: Defines data models for employees, attendance records, and monthly summaries
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How to Test
 
-## Learn More
+1. Download the **Sample Excel File** (if available in the `public` folder).
+2. Launch the application and navigate to the upload section.
+3. Upload your Excel file via the dashboard.
+4. Review the generated analysis and **productivity scores**.
+5. Verify the data matches your expectations.
 
-To learn more about Next.js, take a look at the following resources:
+### **Excel File Format:**
+Your Excel file should contain the following columns:
+- **Employee Name** (or variations: `Name`, `Employee`, `EmployeeName`)
+- **Date** (formats supported: `MM/DD/YY`, `DD-MM-YYYY`, `YYYY-MM-DD`)
+- **In-Time** (or variations: `In Time`, `Check In`)
+- **Out-Time** (or variations: `Out Time`, `Check Out`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Local Setup Instructions
 
-## Deploy on Vercel
+### **Prerequisites:**
+- Node.js 18+ installed
+- npm or yarn package manager
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### **Installation Steps:**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Clone the repository:**
+   ```bash
+   git clone <your-repo-url>
+   cd leave-analyzer
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Set up the database:**
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+
+5. **Open your browser:**
+   Navigate to `http://localhost:3000`
+
+### **Build for Production:**
+```bash
+npm run build
+npm start
+```
+
+---
+
+## Notes
+
+- The application processes **entire months** based on the first date found in the Excel file
+- Days without attendance records are automatically marked as **absent/leave**
+- Productivity is calculated as: `(Actual Hours / Expected Hours) × 100`
+- Data is stored in a local **SQLite** database (`dev.db`)
+
+---
+
+## License
+
+_[Add your license information here]_
+
+---
+
+## Author
+
+Developed as part of the **NMIMS Internship Program**
+
+---
+
+**Made with Next.js and TypeScript**

@@ -1,65 +1,143 @@
-import Image from "next/image";
+'use client';
+import { useState, useEffect } from 'react';
+import { getSummaries } from './actions';
+
+type SummaryItem = {
+  id: number;
+  month: string;
+  totalExpected: number;
+  totalActual: number;
+  leavesTaken: number;
+  productivity: number;
+  employee: {
+    id: number;
+    name: string;
+    email: string;
+  };
+};
 
 export default function Home() {
+  const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<SummaryItem[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  useEffect(() => { refreshData(); }, []);
+
+  const refreshData = async () => {
+    setLoadingData(true);
+    try {
+      console.log('[PAGE_DEBUG] Fetching summaries...');
+      const summaries = await getSummaries();
+      console.log('[PAGE_DEBUG] Received summaries:', summaries);
+      console.log('[PAGE_DEBUG] Number of summaries:', summaries?.length || 0);
+      if (summaries && Array.isArray(summaries)) {
+        setData(summaries);
+        console.log('[PAGE_DEBUG] Data set successfully');
+      } else {
+        console.warn('[PAGE_DEBUG] Summaries is not an array:', summaries);
+        setData([]);
+      }
+    } catch (error) {
+      console.error('[PAGE_ERROR] Failed to load summaries:', error);
+      setData([]);
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file) return;
+    setLoading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      if (res.ok) {
+        alert('Success! Data Analyzed.');
+        refreshData();
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        const errorMsg = errorData.details || errorData.error || 'Failed to process file.';
+        alert(`Error: ${errorMsg}`);
+        console.error('Upload error:', errorData);
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert(`Error: ${error instanceof Error ? error.message : 'Failed to process file.'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="min-h-screen bg-gray-100 p-8 font-sans">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Leave & Productivity Analyzer</h1>
+        
+        {/* Upload Box */}
+        <div className="bg-white p-6 rounded shadow mb-8">
+          <form onSubmit={handleUpload} className="flex gap-4">
+            <input 
+              type="file" 
+              accept=".xlsx"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="border p-2 rounded w-full"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button 
+              disabled={loading}
+              className="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-700 disabled:opacity-50"
+            >
+              {loading ? 'Analyzing...' : 'Upload'}
+            </button>
+          </form>
         </div>
-      </main>
+
+        {/* Results */}
+        {loadingData ? (
+          <div className="bg-white p-8 rounded shadow text-center">
+            <p className="text-gray-500 text-lg">Loading data...</p>
+          </div>
+        ) : data.length === 0 ? (
+          <div className="bg-white p-8 rounded shadow text-center">
+            <p className="text-gray-500 text-lg">No attendance data available.</p>
+            <p className="text-gray-400 text-sm mt-2">Upload an Excel file to get started.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {data.map((item) => (
+              <div key={item.id} className="bg-white p-6 rounded shadow border-l-4 border-blue-500">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-xl font-bold">{item.employee.name}</h2>
+                  <span className={`px-3 py-1 rounded text-sm font-bold ${
+                    item.productivity >= 80 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {item.productivity.toFixed(1)}% Score
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-gray-500">Expected Hours</p>
+                    <p className="font-semibold">{item.totalExpected}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-500">Actual Hours</p>
+                    <p className="font-semibold">{item.totalActual.toFixed(1)}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-500">Leaves Taken</p>
+                    <p className={`font-semibold ${item.leavesTaken > 2 ? 'text-red-600' : 'text-gray-800'}`}>
+                      {item.leavesTaken} / 2
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
