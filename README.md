@@ -1,4 +1,4 @@
-# Leave & Productivity Analyzer
+# Leave & Productivity Analyzer:
 
 A **full-stack web application** designed to analyze employee attendance, track leave usage, and calculate productivity metrics based on daily working hours. This project was developed as a technical assignment for the **NMIMS Internship program**.
 
